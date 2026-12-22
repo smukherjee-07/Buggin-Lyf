@@ -1,98 +1,109 @@
 # Buggin' Lyf
 
-An enchanted-forest survival game where your never-ending backlog hatches into bugs. Smash the swarm, scavenge ingredients, craft one-of-a-kind weapons and hide in the thornbushes when it gets ugly. It runs in the browser with no installs, no build step and no libraries.
+**Buggin' Lyf** is a 2D top-down browser survival-crafting game about backlog pressure. Work, bugs and messages hatch faster than you can clear them. Each wave is the backlog; every finished task becomes a weapon.
 
-**Play it:** [your-live-link-here]
+The game is a small HTML5 canvas project with no libraries, build step or client-side API key.
 
-## The idea
+## How to play
 
-Work, bugs and messages pile up faster than you can clear them. In Buggin' Lyf that pressure becomes a swarm, and the way out is to keep scavenging, crafting and moving.
+1. Start a run from the main menu.
+2. Survive the wave using the starter Ruler Whack and any crafted weapons.
+3. Collect dropped items, then combine two items between waves.
+4. Equip weapons from the hotbar or recipe book and clear the next wave.
+5. Use thornbushes for cover when the pressure is high.
 
-## How it plays
+Wave 1 has three slow ants and is designed to be winnable with the starter weapon. Later waves add more bugs, edge telegraphs and a rising on-screen cap. Each wave begins with a short breather and ends at the craft screen. Weapon ammo refills when a wave ends.
 
-1. **Fight a wave.** Bugs pour in from the edges of the forest. Aim with the mouse and click to use your selected weapon.
-2. **Scavenge.** Bugs drop items such as quills, coffee, mushrooms and fireflies.
-3. **Craft.** Between waves, combine any two items into a new weapon. Every pair gives a unique result, and recipes you discover are saved.
-4. **Adapt.** Weapons have limited uses, so keep crafting.
-5. **Survive.** Every 3 waves a new kind of bug joins, until the Moth Queen arrives.
-
-### Bugs
+## Bugs
 
 | Bug | Behaviour |
-|---|---|
-| Ant | Fast melee swarmer |
-| Grasshopper | Melee, leaps at you in short dashes |
-| Wasp | Winged, shoots stingers from range |
-| Bombardier | Lobs delayed acid that burns bushes |
-| Stag Beetle | Slow, heavily armoured |
-| Moth Queen | Boss that keeps spawning ants |
+| --- | --- |
+| Ant | Swarms in for melee bites. |
+| Grasshopper | Pauses, then leaps toward the player. |
+| Wasp | Strafes and fires stingers from range. |
+| Bombardier | Marks the ground, then lobs acid that burns bushes. |
+| Stag Beetle | Winds up a slow, armoured charge. |
+| Moth Queen | Alternates ant spawns with heavy attacks. |
 
-### Weapons
+New bug types arrive as the wave count rises. The Moth Queen is the largest and toughest bug.
 
-Every weapon is one of five types, with a rarity from Common to Legendary and a limited number of uses. Press **N** at any time to pause and read the card for your selected weapon.
+## Weapons
 
-| Type | Effect |
-|---|---|
-| Throw | Flies where you aim and pierces bugs |
-| Slash | Melee arc in front of you |
-| Blast | Explodes at your cursor after a short fuse |
-| Shield | Blocks all damage for 3 seconds |
-| Trap | Left at your cursor, detonates on contact |
+Recipes create weapons with one of five types. Each recipe also selects one variant from its recipe hash, so the same recipe is consistent across runs.
 
-### Hiding
+| Type | Variants |
+| --- | --- |
+| Slash | Wide Sweep, 360 Spin, Forward Lunge |
+| Throw | 3-Shot Spread, Returning Boomerang, Edge Ricochet |
+| Blast | Delayed Burst, Chain Burst, Pull Implosion |
+| Shield | Projectile Reflect, Contact Damage, Speed Boost |
+| Trap | Mine, Spike Line, Sticky Web |
 
-Thornbushes make you vanish. Bugs walk to the last place they saw you while you regenerate health, but they search, and after a few seconds they flush you out. Attacking from cover reveals you, and acid burns bushes away. Some bugs flank towards the bush you use most, so avoid relying on the same hiding place.
+Weapons have Common, Rare, Epic or Legendary rarity. Crafted weapons use ammo and show their remaining count; depleted weapons stay in the hotbar as `EMPTY` until the next wave refill. The starter Ruler Whack has unlimited uses. Attacks show their type-specific preview and effect, with hit flash, knockback, particles, screen shake and damage numbers.
 
-### Modes
+## Hiding
 
-- **Daily Run:** everyone gets the same seeded waves and drops that day.
-- **Endless:** a random seed every run.
+Standing in a living thornbush hides the player and regenerates health while bugs search the last seen position. A bug searching near the bush can flush the player out. Attacking reveals the player briefly. Bombardier acid can destroy a bush until the next wave, and the director can send flankers toward the bush used most often.
 
-Your best wave and discovered recipes are saved in your browser.
+## Modes and saved data
+
+- **Daily Run:** uses the date as its seed, so the day's waves and drops are repeatable.
+- **Endless:** uses a random seed for each run.
+
+Best wave and discovered recipes are stored in `localStorage` under the `bb_best` and `bb_book` keys. If storage is unavailable, the game continues with empty saved data.
 
 ## Controls
 
-| Key | Action |
-|---|---|
+| Input | Action |
+| --- | --- |
 | W A S D | Move |
 | Mouse | Aim |
-| Click | Use weapon |
-| 1 to 6 | Select weapon |
-| N | Pause and show weapon card |
-| M | Mute |
+| Click | Use the selected weapon |
+| 1 to 6 | Select a hotbar weapon |
+| N | Pause and show the weapon card |
+| M | Pause and show the recipe book |
+| U | Mute or unmute sound |
+| Esc | Close the card or recipe book |
 | R | Retry after game over |
 
 ## AI and crafting
 
-Crafting is deterministic. Stats, rarity and uses come from a hash of the two ingredients, so the same recipe always gives the same weapon. A serverless function (`api/craft.js`) asks Gemini Flash to invent a name, a weapon type and a joke for each new recipe. The code then caps all numbers, so the AI can't make an overpowered weapon. If the AI is unavailable or no key is set, a local generator names the weapon instead, and the game plays the same. The API key stays on the server and never reaches the browser.
+The browser sends only an ingredient pair to `api/craft.js`. The server-side function optionally asks Gemini for a two-word physical name, a weapon type and a short dry line. The server rejects invalid text and the browser falls back to a local generator when the request fails or no key is configured. The Gemini key is read from `GEMINI_API_KEY` on the server and never reaches `index.html`.
 
-## Run it locally
+Weapon stats, rarity, ammo capacity and variant come from a capped hash of the sorted ingredient pair. A recipe therefore keeps the same gameplay result, even when the AI name service is unavailable. Discovered recipes are cached locally and can be reviewed with **M**.
 
-No build step. Open `index.html` in a browser, or serve the folder:
+## Run locally
+
+There is no build step. Open [index.html](./index.html) directly in a browser for the local fallback, or serve the folder with any static server:
 
 ```bash
 npx serve .
 ```
 
-Locally, weapon names come from the built-in generator.
+The game works without network access or an API key. The Gemini-backed name request is optional.
 
-## Deploy
+## Deploy to Vercel
 
-1. Import the repo into [Vercel](https://vercel.com).
-2. Add the environment variable `GEMINI_API_KEY` (a free Google AI Studio key works). Optionally set `GEMINI_MODEL`.
-3. Deploy. `api/craft.js` becomes a serverless function automatically.
+1. Import this repository into [Vercel](https://vercel.com).
+2. Add `GEMINI_API_KEY` to the project environment variables.
+3. Optionally add `GEMINI_MODEL` to select a supported Gemini model.
+4. Deploy the project with the default static output settings.
+
+No `vercel.json` is required. Vercel serves [index.html](./index.html) and detects [api/craft.js](./api/craft.js) as a CommonJS serverless function.
 
 ## Project structure
 
-```
-index.html     the whole game: HTML, CSS and JavaScript (canvas 2D)
-api/craft.js   serverless function that names new recipes with Gemini
-README.md
+```text
+index.html     HTML, CSS and the complete canvas game
+api/craft.js   Server-side Gemini recipe endpoint with validation
+README.md      Project guide and deployment notes
+.gitignore     Local dependencies, environment files and build output exclusions
 ```
 
 ## Known limits
 
-- Keyboard and mouse only, with no touch controls.
-- Visuals are drawn procedurally, with no sprite art.
-- Best score and recipes are stored locally in the browser.
-- Balance is still being tuned.
+- Keyboard and mouse only; there are no mobile controls.
+- Character and bug art is procedural pixel-style canvas drawing; there are no external sprites.
+- Best wave and recipes are local to the browser profile.
+- Balance has received smoke testing but not a full playtest across every wave, recipe and bug combination.
+- A live Vercel deployment and a real Gemini response require the user's Vercel project and API key.
