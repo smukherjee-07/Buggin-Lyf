@@ -4,6 +4,22 @@
 
 The game is a small HTML5 canvas project with no libraries, build step or client-side API key.
 
+## Demo & Screenshots
+
+- **Demo video:** [Watch the demo video (1:21 MP4)](./media/demo-video.mp4)
+
+| Main Menu | Crafting Screen |
+| --- | --- |
+| ![Main menu](./media/01-home-screen.png) | ![Crafting screen](./media/02-craft-screen.png) |
+
+| Crafted Weapon | Wave 1 Combat |
+| --- | --- |
+| ![Crafted weapon](./media/03-crafted-weapon.png) | ![Wave 1 combat](./media/04-wave1-combat.png) |
+
+| Recipe Book | |
+| --- | --- |
+| ![Recipe book](./media/05-recipe-book.png) | |
+
 ## How to play
 
 1. Start a run from the main menu.
