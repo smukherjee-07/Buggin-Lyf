@@ -21,7 +21,7 @@ const KDESC=['Slow melee swarmer.','Leaps toward you when you run.','Keeps its d
 const BU=[[160,140],[800,150],[300,330],[660,340],[170,470],[800,470]];
 let g,R=Math.random,mode='endless',K={},M={x:480,y:300},muted=false,AC,paused=false,best=+localStorage.bb_best||0,book=JSON.parse(localStorage.bb_book||'{}'),shake=0,parts=[],texts=[];
 const HERO_SPR=document.createElement('canvas'),BUG_SPR=document.createElement('canvas');
-HERO_SPR.width=BUG_SPR.width=32;HERO_SPR.height=BUG_SPR.height=32;
+ HERO_SPR.width=32;HERO_SPR.height=48;BUG_SPR.width=BUG_SPR.height=32;
 const HSPR=HERO_SPR.getContext('2d'),BSPR=BUG_SPR.getContext('2d');
 HSPR.imageSmoothingEnabled=BSPR.imageSmoothingEnabled=false;
 function snd(f,d=.08,t='square',v=.05){if(muted)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),a=AC.createGain();o.type=t;o.frequency.value=f;a.gain.value=v;a.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(a);a.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
@@ -30,7 +30,7 @@ function makeW(a,b,ai){const h=hs([a,b].sort().join('|')),type=TYPES.includes(ai
 async function craft(a,b){const k=[a,b].sort().join('|');let ai=book[k];if(!ai){try{const r=await fetch('/api/craft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,b}),signal:AbortSignal.timeout(4500)});if(r.ok)ai=await r.json()}catch(e){}
  const w=makeW(a,b,ai);ai=book[k]={name:w.name,type:w.type,joke:w.joke};localStorage.bb_book=JSON.stringify(book)}return makeW(a,b,ai)}
 function newGame(){const seed=mode==='daily'?+new Date().toISOString().slice(0,10).replace(/-/g,''):Math.random()*1e9|0;R=mul(seed);
- g={p:{x:480,y:300,hp:100,r:13,face:0,shield:0,lock:0,rev:0,hidden:false,hurt:0,animT:0,attack:0,hurtAnim:0,death:0,run:false},wave:0,kills:0,score:0,items:{quill:1,coffee:1},weapons:[{name:'Ruler Whack',type:'slash',ri:0,dmg:14,uses:Infinity,icon:'⚔️',joke:'Free, reliable, mildly insulting.'}],sel:0,cd:0,
+ g={p:{x:480,y:300,hp:100,r:18,face:0,shield:0,lock:0,rev:0,hidden:false,hurt:0,animT:0,attack:0,hurtAnim:0,death:0,run:false},wave:0,kills:0,score:0,items:{quill:1,coffee:1},weapons:[{name:'Ruler Whack',type:'slash',ri:0,dmg:14,uses:Infinity,icon:'⚔️',joke:'Free, reliable, mildly insulting.'}],sel:0,cd:0,
   sp:[],pr:[],gr:[],bombs:[],traps:[],fx:[],hints:{},hint:null,intro:null,seenKinds:{},banner:0,bannerMax:0,bushes:BU.map((b,i)=>({x:b[0],y:b[1],r:46,alive:true,i})),use:BU.map(()=>0),last:{x:480,y:300},left:0,st:0,phase:'craft',over:false};parts=[];texts=[];openCraft()}
 const Rv=()=>R();
 function startWave(){g.wave++;g.left=g.wave===1?3:g.wave===2?6:g.wave===3?8:5+g.wave*3;g.st=3;g.banner=2.6;g.bannerMax=2.6;g.phase='play';g.bushes.forEach(b=>b.alive=true);g.p.hp=Math.min(100,g.p.hp+20);ov.style.display='none';snd(220,.3,'sawtooth')}
@@ -92,16 +92,16 @@ C.addEventListener('mousemove',e=>{const r=C.getBoundingClientRect();M.x=(e.clie
 C.addEventListener('mousedown',()=>K.mouse=1);addEventListener('mouseup',()=>K.mouse=0);
 const E=(x,y,a,b,t=0)=>{X.beginPath();X.ellipse(x,y,a,b,t,0,7);X.fill()};
 function drawHero(p){
- HSPR.clearRect(0,0,32,32);const frame=p.death?3:p.hurtAnim?2:p.hidden?4:p.attack?1:p.run?Math.floor(p.animT*8)%4:Math.floor(p.animT*2)%2;
- HSPR.fillStyle='#0008';HSPR.fillRect(7,27,18,3);
- const cloak=p.hurtAnim?'#c94b57':'#332247',edge=p.hurtAnim?'#ff9a8d':'#76508f',hood='#181322',skin='#d8a078';
- HSPR.fillStyle=cloak;HSPR.fillRect(10,14,12,11);HSPR.fillRect(8,22,16,4);HSPR.fillStyle=edge;HSPR.fillRect(9,24,14,2);
- HSPR.fillStyle=hood;HSPR.fillRect(9,7,14,10);HSPR.fillRect(7,11,18,5);HSPR.fillStyle='#080912';HSPR.fillRect(12,12,9,5);HSPR.fillStyle=skin;HSPR.fillRect(15,13,5,3);
- HSPR.fillStyle=edge;HSPR.fillRect(11,8,10,2);HSPR.fillRect(8,13,3,3);
- const step=frame%2?2:0;HSPR.fillStyle=hood;HSPR.fillRect(10-step,25,4,5);HSPR.fillRect(18+step,25,4,5);
- HSPR.fillStyle=skin;HSPR.fillRect(21,16,4,3);HSPR.fillStyle='#bd9b55';
- const w=g?.weapons?.[g.sel];if(w){if(w.type==='slash'){HSPR.fillRect(25,11,2,12);HSPR.fillRect(27,9,2,4)}else if(w.type==='throw'){HSPR.fillRect(25,15,5,2);HSPR.fillRect(29,14,2,4)}else if(w.type==='blast'){HSPR.fillRect(25,14,4,4);HSPR.fillRect(29,13,2,6)}else if(w.type==='shield'){HSPR.strokeStyle='#7ad7ff';HSPR.strokeRect(24,11,6,10)}else{HSPR.fillRect(25,17,2,8);HSPR.fillRect(28,18,2,2)}}
- X.save();X.translate(p.x,p.y);X.rotate(p.face);X.globalAlpha=p.hidden?.35+Math.sin(p.animT*4)*.05:1;X.shadowColor='#5ff5d8';X.shadowBlur=10;X.drawImage(HERO_SPR,-28,-28,56,56);X.restore();
+ HSPR.clearRect(0,0,32,48);const frame=p.death?5:p.hurtAnim?4:p.hidden?6:p.attack?3:p.run?Math.floor(p.animT*12)%4:Math.floor(p.animT*3)%3,bob=p.run?0:Math.sin(p.animT*3)*.7;
+ HSPR.fillStyle='#0008';HSPR.fillRect(5,43,22,3);
+ const cloak=p.hurtAnim?'#c94b57':'#332247',edge=p.hurtAnim?'#ff9a8d':'#76508f',hood='#181322',skin='#d8a078',metal='#bd9b55';
+ HSPR.fillStyle=cloak;HSPR.fillRect(9,19,14,18);HSPR.fillRect(6,30,20,10);HSPR.fillRect(4,36,24,5);HSPR.fillStyle=edge;HSPR.fillRect(7,38,18,3);HSPR.fillRect(11,22,2,13);HSPR.fillRect(20,24,2,12);
+ HSPR.fillStyle=hood;HSPR.fillRect(8,8,16,13);HSPR.fillRect(5,13,22,8);HSPR.fillRect(7,7,18,3);HSPR.fillStyle='#080912';HSPR.fillRect(11,14,11,7);HSPR.fillStyle=skin;HSPR.fillRect(15,16,5,4);HSPR.fillStyle='#4c385d';HSPR.fillRect(10,10,4,3);HSPR.fillRect(20,10,4,3);
+ HSPR.fillStyle=metal;HSPR.fillRect(9,28,15,3);HSPR.fillStyle='#6b4639';HSPR.fillRect(12,31,3,3);HSPR.fillRect(19,31,3,3);
+ const stride=frame===1?2:frame===3?-2:0;HSPR.fillStyle=hood;HSPR.fillRect(9-stride,39,5,7);HSPR.fillRect(19+stride,39,5,7);
+ HSPR.fillStyle=skin;HSPR.fillRect(22,21,5,4);HSPR.fillRect(24,25,3,4);HSPR.fillStyle=metal;
+ const w=g?.weapons?.[g.sel];if(w){if(w.type==='slash'){HSPR.fillRect(27,13,2,15);HSPR.fillRect(29,10,2,5)}else if(w.type==='throw'){HSPR.fillRect(27,21,5,2);HSPR.fillRect(30,18,2,6)}else if(w.type==='blast'){HSPR.fillRect(27,19,5,5);HSPR.fillRect(31,17,2,9)}else if(w.type==='shield'){HSPR.strokeStyle='#7ad7ff';HSPR.strokeRect(26,14,6,13)}else{HSPR.fillRect(27,23,2,10);HSPR.fillRect(30,25,2,2)}}
+ X.save();X.translate(p.x,p.y+bob);X.rotate(p.face);X.globalAlpha=p.hidden?.35+Math.sin(p.animT*4)*.05:1;X.shadowColor='#5ff5d8';X.shadowBlur=10;X.drawImage(HERO_SPR,-36,-54,72,108);X.restore();
 }
 function drawPixelBug(s){const c=s.hurt>0?'#fff':s.k.c,k=s.kn,frame=Math.floor(s.ph*2)%2;BSPR.clearRect(0,0,32,32);BSPR.fillStyle='#0008';BSPR.fillRect(7,27,18,3);BSPR.fillStyle=c;
  if(k===0){BSPR.fillRect(11,8,10,16);BSPR.fillRect(8,12,16,9);BSPR.fillRect(6,9,3,4);BSPR.fillRect(23,9,3,4);BSPR.fillRect(8,23,3,4);BSPR.fillRect(21,23,3,4)}
@@ -110,7 +110,7 @@ function drawPixelBug(s){const c=s.hurt>0?'#fff':s.k.c,k=s.kn,frame=Math.floor(s
  if(k===3){BSPR.fillRect(9,9,14,16);BSPR.fillRect(6,13,4,5);BSPR.fillRect(22,13,4,5);BSPR.fillStyle='#ffd166';BSPR.fillRect(14,7,4,4);BSPR.fillRect(14,24,4,3)}
  if(k===4){BSPR.fillRect(8,10,16,15);BSPR.fillRect(12,6,3,6);BSPR.fillRect(18,6,3,6);BSPR.fillRect(5,13,4,3);BSPR.fillRect(23,13,4,3);BSPR.fillStyle='#2c3a48';BSPR.fillRect(14,5,2,5);BSPR.fillRect(17,5,2,5)}
  if(k===5){BSPR.fillRect(10,9,12,17);BSPR.fillStyle='#ff9ae8';BSPR.fillRect(4,10,7,8);BSPR.fillRect(21,10,7,8);BSPR.fillStyle='#fff0ff';BSPR.fillRect(14,5,4,4)}
- X.save();X.translate(s.x,s.y);X.rotate((s.fa||0)+Math.PI/2);X.imageSmoothingEnabled=false;X.drawImage(BUG_SPR,-s.k.r*1.45,-s.k.r*1.45,s.k.r*2.9,s.k.r*2.9);X.restore()}
+ X.save();X.translate(s.x,s.y);X.rotate((s.fa||0)+Math.PI/2);X.imageSmoothingEnabled=false;const size=s.kn===5?s.k.r*5.1:s.k.r*4.2;X.drawImage(BUG_SPR,-size/2,-size/2,size,size);X.restore()}
 function drawAim(p,w){if(!w)return;const a=p.face;X.save();X.globalAlpha=.32;X.strokeStyle='#7dff8a';X.fillStyle='#7dff8a';X.lineWidth=2;
  if(w.type==='slash'){X.beginPath();X.arc(p.x,p.y,92,a-1.1,a+1.1);X.stroke()}
  if(w.type==='throw'){X.setLineDash([8,8]);X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x+Math.cos(a)*280,p.y+Math.sin(a)*280);X.stroke();X.setLineDash([])}
