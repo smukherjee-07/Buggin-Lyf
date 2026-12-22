@@ -6,7 +6,9 @@ The game is a small HTML5 canvas project with no libraries, build step or client
 
 ## Demo & Screenshots
 
-- **Demo video:** [Watch the demo video (1:21 MP4)](./media/demo-video.mp4)
+- **Demo video:** 
+
+https://github.com/user-attachments/assets/ecd2e3b9-9e91-4538-8ee4-6080266538b6
 
 | Main Menu | Crafting Screen |
 | --- | --- |
